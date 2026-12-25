@@ -26,6 +26,7 @@
 - (void) removeHostFromDiscovery:(TemporaryHost*)host;
 - (void) pauseDiscoveryForHost:(TemporaryHost *)host;
 - (void) resumeDiscoveryForHost:(TemporaryHost *)host;
+- (void)discoverNatPierceHost:(void (^)(BOOL success))completion;
 - (void) discoverHost:(NSString*)hostAddress withCallback:(void (^)(TemporaryHost*, NSString*))callback;
 - (TemporaryHost*) findHostByServerId:(NSString*)serverId;
 - (TemporaryHost*) findMatchingLegacyHost:(NSString*)legacyUniqueId

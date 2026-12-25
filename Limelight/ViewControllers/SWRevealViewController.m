@@ -1398,9 +1398,11 @@ const int FrontViewPositionNone = 0xff;
     [self setNeedsUpdateOfHomeIndicatorAutoHidden];
     [self setNeedsUpdateOfScreenEdgesDeferringSystemGestures];
     [self setNeedsUpdateOfPrefersPointerLocked];
+#if __IPHONE_OS_VERSION_MAX_ALLOWED >= 270100
     if (@available(iOS 27.1, *)) {
         [self setNeedsUpdateOfVerticalBarConfiguration];
     }
+#endif
 }
 
 - (UIViewController*)childViewControllerForHomeIndicatorAutoHidden
@@ -1942,5 +1944,4 @@ NSString * const SWSegueRightIdentifier = @"sw_right";
 //}
 //
 //@end
-
 

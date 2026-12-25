@@ -99,6 +99,18 @@
     if (serverCodecModeString != nil) {
         host.serverCodecModeSupport = [[serverCodecModeString trim] intValue];
     }
+
+    // NatPierce relay hosts are intentionally pinned to loopback. Sunshine
+    // reports its real LAN/WAN addresses in serverinfo; allowing those to
+    // replace the relay would bypass the P2P tunnel after discovery or after
+    // the app is relaunched. TLS identity remains the pinned Sunshine cert.
+    if ([host.address hasPrefix:@"127.0.0.1"]) {
+        host.address = @"127.0.0.1:47989";
+        host.localAddress = @"127.0.0.1:47989";
+        host.externalAddress = @"127.0.0.1:47989";
+        host.ipv6Address = nil;
+        host.activeAddress = @"127.0.0.1:47989";
+    }
 }
 
 @end

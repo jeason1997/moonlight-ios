@@ -192,6 +192,7 @@ static float L3_Y;
 - (NSArray<NSValue*>*) getDivisionFrames {
     NSMutableArray<NSValue*>* frames = [[NSMutableArray alloc] init];
 #if !TARGET_OS_TV
+#if __IPHONE_OS_VERSION_MAX_ALLOWED >= 270100
     if (@available(iOS 27.1, *)) {
         for (UIViewReservedRegion* region in [_view reservedRegionsOfKind:[UIViewReservedRegionKind divisionRegionKind]]) {
             if (!CGRectIsEmpty(region.frame)) {
@@ -199,6 +200,7 @@ static float L3_Y;
             }
         }
     }
+#endif
 #endif
     return frames;
 }

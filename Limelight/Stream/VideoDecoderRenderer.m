@@ -99,6 +99,7 @@ extern int ff_isom_write_av1c(AVIOContext *pb, const uint8_t *buf, int size,
 
 - (CADisplayLink*)createDisplayLink
 {
+#if __IPHONE_OS_VERSION_MAX_ALLOWED >= 270000
     if (@available(iOS 27.0, tvOS 27.0, *)) {
         // Prefer a display link from our window scene, which is retargeted if the scene
         // moves to another display (like when an iPhone Duo is folded or unfolded)
@@ -110,6 +111,7 @@ extern int ff_isom_write_av1c(AVIOContext *pb, const uint8_t *buf, int size,
             }
         }
     }
+#endif
     return [CADisplayLink displayLinkWithTarget:self selector:@selector(displayLinkCallback:)];
 }
 

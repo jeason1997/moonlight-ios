@@ -46,6 +46,17 @@ jobs:
       - name: Download ${{ matrix.platform }} platform
         run: xcodebuild -downloadPlatform ${{ matrix.platform }}
 
+      - name: Set up Go
+        if: matrix.platform == 'iOS'
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: natpierce-ios/go.mod
+          cache-dependency-path: natpierce-ios/go.sum
+
+      - name: Build NatPierce
+        if: matrix.platform == 'iOS'
+        run: sh build-natpierce.sh
+
       - name: Build Debug
         run: xcodebuild -project Moonlight.xcodeproj -scheme "${{ matrix.scheme }}" -configuration Debug -sdk ${{ matrix.sdk }} clean build
 

@@ -7,6 +7,9 @@
 //
 
 #import "DiscoveryManager.h"
+#if !TARGET_OS_TV
+#import "../P2P/NatPierceMoonlight.h"
+#endif
 #import "CryptoManager.h"
 #import "HttpManager.h"
 #import "Utils.h"
@@ -50,6 +53,9 @@
     _mdnsMan = [[MDNSManager alloc] initWithCallback:self];
     [CryptoManager generateKeyPairUsingSSL];
     _cert = [CryptoManager readCertFromFile];
+#if !TARGET_OS_TV
+    NatPierceSetDiscoveryManager(self);
+#endif
     return self;
 }
 
@@ -86,6 +92,12 @@
 + (BOOL) isProhibitedAddress:(NSString*)address {
 #ifdef ENABLE_APP_STORE_RESTRICTIONS
     NSString* unbracketedAddress = [Utils addressPortStringToAddress:address] ?: address;
+    // This fork's NatPierce transport is deliberately addressed through a
+    // loopback relay. It is not a LAN discovery shortcut: the Go relay accepts
+    // only Moonlight's documented ports and forwards them over the P2P tunnel.
+    if ([unbracketedAddress isEqualToString:@"127.0.0.1"]) {
+        return NO;
+    }
     struct addrinfo hints;
     struct addrinfo* result;
     int err;
@@ -127,6 +139,31 @@
 }
 
 - (void) discoverHost:(NSString *)hostAddress withCallback:(void (^)(TemporaryHost *, NSString*))callback {
+    [self discoverHost:hostAddress automatic:NO withCallback:callback];
+}
+
+- (void)discoverNatPierceHost:(void (^)(BOOL))completion {
+    [self discoverHost:@"10.6.22.1" automatic:YES withCallback:^(TemporaryHost *host, NSString *error) {
+        if (host) {
+            NSArray *snapshot;
+            @synchronized (self->_hostQueue) {
+                snapshot = [self->_hostQueue copy];
+            }
+            [self->_callback updateAllHosts:snapshot];
+        }
+        completion(host != nil);
+    }];
+}
+
+- (void)discoverHost:(NSString *)hostAddress automatic:(BOOL)automatic
+        withCallback:(void (^)(TemporaryHost *, NSString *))callback {
+    // Accept the NatPierce PC virtual address shown in the bridge app, but
+    // connect to the in-process loopback relay. iOS has no utun route in this
+    // free-signing mode, so a direct connect(10.6.22.1) would go to cellular.
+    NSString *requestedAddress = [Utils addressPortStringToAddress:hostAddress] ?: hostAddress;
+    if ([requestedAddress isEqualToString:@"10.6.22.1"]) {
+        hostAddress = @"127.0.0.1:47989";
+    }
     BOOL prohibitedAddress = [DiscoveryManager isProhibitedAddress:hostAddress];
     NSString* prohibitedAddressMessage = [NSString stringWithFormat: @"Moonlight only supports adding PCs on your local network on %s.",
     #if TARGET_OS_TV
@@ -310,7 +347,8 @@
             callback(committedHost, nil);
         } else {
             [dataManager updateExistingHost:committedHost];
-            callback(nil, @"Host information updated");
+            if (automatic) callback(committedHost, nil);
+            else callback(nil, @"Host information updated");
         }
     } else if (!prohibitedAddress) {
         callback(nil, @"Could not connect to host.\n\nIf you're hosting using GeForce Experience, make sure you've enabled the toggle on the SHIELD tab.\n\nIf you're hosting using Sunshine, ensure it is running properly. If you're using a non-default port, you will need to include that here.");

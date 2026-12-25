@@ -7,6 +7,7 @@
 //
 
 #import "SettingsViewController.h"
+#import "../P2P/NatPierceMoonlight.h"
 #import "TemporarySettings.h"
 #import "DataManager.h"
 #import "Utils.h"
@@ -208,8 +209,21 @@ static const int bitrateTable[] = {
         (NSInteger)res.height == (NSInteger)(window.frame.size.height * window.screen.scale);
 }
 
+- (void)openNatPierce {
+    NatPiercePresentSettings(self);
+}
+
 - (void)viewDidLoad {
     [super viewDidLoad];
+
+    UIButton *login = [UIButton buttonWithType:UIButtonTypeSystem];
+    [login setTitle:@"NatPierce · 账号与连接  ›" forState:UIControlStateNormal];
+    login.frame = CGRectMake(16, -48, 235, 48);
+    login.contentHorizontalAlignment = UIControlContentHorizontalAlignmentLeft;
+    [login addTarget:self action:@selector(openNatPierce) forControlEvents:UIControlEventTouchUpInside];
+    [self.scrollView addSubview:login];
+    self.scrollView.contentInset = UIEdgeInsetsMake(48, 0, 0, 0);
+    self.scrollView.contentOffset = CGPointMake(0, -48);
 
     // Always run settings in dark mode because we want the light fonts
     self.overrideUserInterfaceStyle = UIUserInterfaceStyleDark;

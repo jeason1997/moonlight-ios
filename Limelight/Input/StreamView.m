@@ -114,6 +114,7 @@
     UIHoverGestureRecognizer *stylusHoverRecognizer = [[UIHoverGestureRecognizer alloc] initWithTarget:self action:@selector(sendStylusHoverEvent:)];
     stylusHoverRecognizer.allowedTouchTypes = @[@(UITouchTypePencil)];
     [self addGestureRecognizer:stylusHoverRecognizer];
+#if __IPHONE_OS_VERSION_MAX_ALLOWED >= 270100
     if (@available(iOS 27.1, *)) {
         lastHingeStatus = UIHingeStatusUnknown;
         __weak typeof(self) weakSelf = self;
@@ -130,6 +131,7 @@
         }];
         [self addInteraction:hingeInteraction];
     }
+#endif
 #endif
     
     // This is critical to ensure keyboard events are delivered to this

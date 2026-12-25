@@ -5,3 +5,7 @@
 Build
 DerivedData
 libs/
+
+/App.xcframework/
+*.ipa
+/natpierce-ios/internal/core/bootstrap_generated.go

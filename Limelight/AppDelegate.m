@@ -10,6 +10,7 @@
 #import "CryptoManager.h"
 #import "KeychainManager.h"
 #import "Settings+CoreDataClass.h"
+#import "P2P/NatPierceMoonlight.h"
 
 #include "Limelight.h"
 
@@ -180,6 +181,12 @@ static void liLogMessage(const char* format, ...)
     LiSetLoggingCallback(liLogMessage);
     [self migrateUniqueIdToKeychain];
     [self migrateClientKeyPairToKeychain];
+    // NatPierce P2P transport runs inside this foreground app. It creates no
+    // NetworkExtension/VPN; Moonlight talks to loopback relay listeners which
+    // carry its traffic through the encrypted NatPierce UDP tunnel.
+#if !TARGET_OS_TV
+    NatPierceMoonlightStart();
+#endif
     // Home screen shortcuts are delivered to SceneDelegate under the UIScene lifecycle
     return YES;
 }
@@ -204,6 +211,9 @@ static void liLogMessage(const char* format, ...)
 - (void)applicationDidBecomeActive:(UIApplication *)application
 {
     // Restart any tasks that were paused (or not yet started) while the application was inactive. If the application was previously in the background, optionally refresh the user interface.
+#if !TARGET_OS_TV
+    NatPierceMoonlightStart();
+#endif
 }
 
 - (void)applicationWillTerminate:(UIApplication *)application

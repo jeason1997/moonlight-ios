@@ -46,6 +46,17 @@
     self.serverCodecModeSupport = host.serverCodecModeSupport;
     self.serverCert = [self isCaTrustedIdentity] ? nil : host.serverCert;
     self.isNvidiaServerSoftware = host.isNvidiaServerSoftware;
+
+    // Persist the NatPierce relay address across restarts. Without this,
+    // Moonlight would prefer the PC's private LAN addresses reported by
+    // serverinfo, which are unreachable from a cellular iPhone.
+    if ([host.address hasPrefix:@"127.0.0.1"]) {
+        self.address = @"127.0.0.1:47989";
+        self.localAddress = @"127.0.0.1:47989";
+        self.externalAddress = @"127.0.0.1:47989";
+        self.ipv6Address = nil;
+        self.activeAddress = @"127.0.0.1:47989";
+    }
     
     // Older clients stored a non-URL-escaped IPv6 string. Try to detect that and fix it up.
     if (![self.ipv6Address containsString:@"["]) {

@@ -449,8 +449,8 @@ void ClSetControllerLED(uint16_t controllerNumber, uint8_t r, uint8_t g, uint8_t
     // need to check for that here.
     _streamConfig.encryptionFlags = ENCFLG_ALL;
     
-    if ([Utils isActiveNetworkVPN]) {
-        // Force remote streaming mode when a VPN is connected
+    if ([rawAddress isEqualToString:@"127.0.0.1"] || [Utils isActiveNetworkVPN]) {
+        // Force remote streaming mode for the 1300-byte NatPierce adapter or VPN
         _streamConfig.streamingRemotely = STREAM_CFG_REMOTE;
         _streamConfig.packetSize = 1024;
     }
